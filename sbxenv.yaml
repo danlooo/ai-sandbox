@@ -17,7 +17,7 @@ bindings:
         - chat-ai.academiccloud.de
 
 kits:
-  - source: ${{ env.fileDir }}/academiccloud
+  - source: ${{ env.fileDir }}/kits/academiccloud
   # Claude Code CLI overlay (hooks, apiKeyHelper, agent launch) applied to the
   # shell base instead of using the prebuilt sbx/claude agent image.
   - source: docker.io/sbx/claude-mixin
