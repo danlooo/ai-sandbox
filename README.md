@@ -1,6 +1,10 @@
 # AI sandbox
 
-Isolate AI agents using docker sandbox
+Isolate AI agents using a [docker sandbox](https://docs.docker.com/ai/sandboxes/).
+Agents live inside a small virtual machine that can be customized using [kits](https://docs.docker.com/ai/sandboxes/customize/).
+Only the project directory is accessible inside the VM.
+Secrets are handled by an external keyring.
+A firewall blocks all traffic except an allowlist.
 
 ## Get Started
 
@@ -11,8 +15,7 @@ export ANTHROPIC_API_KEY=0ffffffffffffffff # API key from https://saia.gwdg.de/k
 sbx env create -f
 ```
 
-The host `ai-sandbox.sbx` can be used as a VSCOde SSH remote or directly in Bash with `ssh ai-sandbox.sbx`.
-
+The host `ai-sandbox.sbx` can be used as a VSCode SSH remote or directly in Bash with `ssh ai-sandbox.sbx`.
 
 ## Update VM
 
