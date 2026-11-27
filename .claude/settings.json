@@ -20,6 +20,9 @@
   "outputStyle": "Concise",
   "sandbox": {
     "enabled": true,
+    "filesystem": {
+      "disabled": true
+    },
     "autoAllowBashIfSandboxed": true
   },
   "theme": "auto"

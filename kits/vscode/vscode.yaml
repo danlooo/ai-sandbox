@@ -1,0 +1,125 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: VS Code extensions
+description: >-
+  Installs the latest Claude Code, Docker, and GitHub Pull Requests VS Code
+  extensions into the sandbox's VS Code server extensions directory at create
+  time, so a Remote-SSH session starts with them already available.
+sourceUrl: https://marketplace.visualstudio.com/
+
+args:
+  # Defaults resolve to the newest stable Marketplace release on every create.
+  # Pin a version (for example "2.1.332") to make a sandbox reproducible.
+  claudeVersion:
+    default: latest
+    pattern: '^(latest|[0-9]+\.[0-9]+\.[0-9]+)$'
+    description: Anthropic.claude-code version, or "latest"
+  dockerVersion:
+    default: latest
+    pattern: '^(latest|[0-9]+\.[0-9]+\.[0-9]+)$'
+    description: ms-azuretools.vscode-docker version, or "latest"
+  githubVersion:
+    default: latest
+    pattern: '^(latest|[0-9]+\.[0-9]+\.[0-9]+)$'
+    description: GitHub.vscode-pull-request-github version, or "latest"
+
+version: "2.0.0"
+provides: ["vscode-extensions@2.0.0"]
+
+capabilities:
+  # The Marketplace needs to be reachable only while the install hook runs;
+  # the sandbox's steady-state egress is unchanged.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - marketplace.visualstudio.com
+          - "**.vsassets.io"
+          - "**.vscode-unpkg.net"
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        # Runs at create, before the VS Code server exists but after the home
+        # directory is in place. Downloads happen here (the install phase has
+        # the Marketplace grant above), so every create gets current releases
+        # without baking VSIXs into an image that would go stale.
+        - command: |
+            set -u
+            dst=/home/agent/.vscode-server/extensions
+            mkdir -p "$dst"
+            case "$(uname -m)" in
+              x86_64|amd64) platform=linux-x64 ;;
+              aarch64|arm64) platform=linux-arm64 ;;
+              *) echo "unsupported architecture: $(uname -m)" >&2; exit 0 ;;
+            esac
+
+            tmpdir=$(mktemp -d) || exit 1
+            trap 'rm -rf "$tmpdir"' EXIT
+
+            install_one() {
+              id=$1
+              want=$2
+              id_lc=$(printf '%s' "$id" | tr '[:upper:]' '[:lower:]')
+              publisher=${id_lc%%.*}
+              name=${id_lc#*.}
+              has_platform=true
+              if [ "$want" = latest ]; then
+                # Newest version without the Marketplace pre-release marker.
+                json=$(curl -fsSL -m 120 \
+                  -H 'Content-Type: application/json' \
+                  -H 'Accept: application/json;api-version=7.2-preview.1' \
+                  -X POST 'https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery' \
+                  --data "{\"filters\":[{\"criteria\":[{\"filterType\":7,\"value\":\"$id\"}],\"pageNumber\":1,\"pageSize\":1}],\"flags\":16}") || return 1
+                ver=$(printf '%s' "$json" | jq -r \
+                  '[.results[0].extensions[0].versions[]
+                    | select((.properties // [])
+                        | map(select(.key == "Microsoft.VisualStudio.Code.PreRelease" and .value == "true"))
+                        | length == 0)
+                    | .version][0] // empty') || return 1
+                [ -n "$ver" ] || return 1
+                # Only append the platform qualifier when this release really
+                # ships a build for it; otherwise the universal VSIX is used.
+                has_platform=$(printf '%s' "$json" | jq -r --arg v "$ver" --arg p "$platform" \
+                  '[.results[0].extensions[0].versions[]
+                    | select(.version == $v and (.targetPlatform // "") == $p)] | length > 0') || return 1
+              else
+                ver=$want
+              fi
+
+              base="https://marketplace.visualstudio.com/_apis/public/gallery/publishers/$publisher/vsextensions/$name/$ver/vspackage"
+              rm -f "$tmpdir/extension.vsix"
+              if [ "$has_platform" = true ] && curl -fsSL --compressed -m 900 "${base}?targetPlatform=${platform}" -o "$tmpdir/extension.vsix"; then
+                folder="$id_lc-$ver-$platform"
+              else
+                curl -fsSL --compressed -m 900 "$base" -o "$tmpdir/extension.vsix" || return 1
+                folder="$id_lc-$ver"
+              fi
+
+              rm -rf "$tmpdir/x"
+              mkdir -p "$tmpdir/x"
+              unzip -q "$tmpdir/extension.vsix" 'extension/*' -d "$tmpdir/x" || return 1
+
+              # Drop any other copy of this extension so the server never sees
+              # two versions of the same id.
+              for d in "$dst/$id_lc"-*; do
+                if [ -e "$d" ]; then rm -rf "$d"; fi
+              done
+              mv "$tmpdir/x/extension" "$dst/$folder" || return 1
+              rm -f "$tmpdir/extension.vsix"
+              echo "installed $folder"
+            }
+
+            install_one anthropic.claude-code '${{ kit.args.claudeVersion }}' \
+              || echo "warning: could not install Anthropic.claude-code" >&2
+            install_one ms-azuretools.vscode-docker '${{ kit.args.dockerVersion }}' \
+              || echo "warning: could not install ms-azuretools.vscode-docker" >&2
+            install_one GitHub.vscode-pull-request-github '${{ kit.args.githubVersion }}' \
+              || echo "warning: could not install GitHub.vscode-pull-request-github" >&2
+
+            # Force a rescan: a cache written before these installs would hide
+            # the new extension directories.
+            rm -f "$dst/extensions.json"
+          user: agent
+          description: Install the latest VS Code extensions into the VS Code server
