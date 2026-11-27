@@ -1,5 +1,5 @@
 schemaVersion: "1"
-name: test-docker-sandbox
+name: ai-sandbox
 # Use the shell workload as the base and layer the Claude Code mixin on top,
 # instead of the prebuilt sbx/claude agent image.
 agent: shell
