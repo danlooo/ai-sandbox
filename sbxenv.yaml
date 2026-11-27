@@ -18,6 +18,8 @@ bindings:
 
 kits:
   - source: ${{ env.fileDir }}/kits/academiccloud
+  # Broad egress allowlist for common developer sites.
+  - source: ${{ env.fileDir }}/kits/dev-domains
   # Claude Code CLI overlay (hooks, apiKeyHelper, agent launch) applied to the
   # shell base instead of using the prebuilt sbx/claude agent image.
   - source: docker.io/sbx/claude-mixin

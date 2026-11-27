@@ -1,0 +1,62 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Developer Allowlist
+description: Egress allowlist for common developer sites, any subdomain on any port.
+
+capabilities:
+  # Host-only egress policy. Entries have no port suffix, so every port is
+  # allowed. `*.example.com` matches exactly one label; `**.example.com`
+  # matches any depth (api.example.com, a.b.example.com, ...). Deny-by-default
+  # still applies to every host not listed here.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          # Source hosting
+          - github.com
+          - "**.github.com"
+          - githubusercontent.com
+          - "**.githubusercontent.com"
+          - gitlab.com
+          - "**.gitlab.com"
+          - bitbucket.org
+          - "**.bitbucket.org"
+
+          # Package registries
+          - npmjs.org
+          - "**.npmjs.org"
+          - npmjs.com
+          - "**.npmjs.com"
+          - pypi.org
+          - "**.pypi.org"
+          - pythonhosted.org
+          - "**.pythonhosted.org"
+          - crates.io
+          - "**.crates.io"
+          - rubygems.org
+          - "**.rubygems.org"
+          - maven.org
+          - "**.maven.org"
+          - gradle.org
+          - "**.gradle.org"
+
+          # Toolchains and runtimes
+          - golang.org
+          - "**.golang.org"
+          - go.dev
+          - "**.go.dev"
+          - nodejs.org
+          - "**.nodejs.org"
+
+          # Containers and docs
+          - docker.io
+          - "**.docker.io"
+          - docker.com
+          - "**.docker.com"
+          - ghcr.io
+          - "**.ghcr.io"
+          - quay.io
+          - "**.quay.io"
+          - stackoverflow.com
+          - "**.stackoverflow.com"
