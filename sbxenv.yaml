@@ -3,6 +3,7 @@ name: test-docker-sandbox
 agent: claude
 workspace: .
 
+# Do not put actual secret values here. This file will be shared with others and the VM.
 secrets:
   academiccloud:
     command: printenv ANTHROPIC_API_KEY
