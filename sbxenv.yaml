@@ -1,6 +1,8 @@
 schemaVersion: "1"
 name: test-docker-sandbox
-agent: claude
+# Use the shell workload as the base and layer the Claude Code mixin on top,
+# instead of the prebuilt sbx/claude agent image.
+agent: shell
 workspace: .
 
 # Do not put actual secret values here. This file will be shared with others and the VM.
@@ -16,3 +18,6 @@ bindings:
 
 kits:
   - source: ${{ env.fileDir }}/academiccloud
+  # Claude Code CLI overlay (hooks, apiKeyHelper, agent launch) applied to the
+  # shell base instead of using the prebuilt sbx/claude agent image.
+  - source: docker.io/sbx/claude-mixin
