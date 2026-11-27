@@ -24,9 +24,6 @@ args:
     pattern: '^(latest|[0-9]+\.[0-9]+\.[0-9]+)$'
     description: GitHub.vscode-pull-request-github version, or "latest"
 
-version: "2.0.0"
-provides: ["vscode-extensions@2.0.0"]
-
 capabilities:
   # The Marketplace needs to be reachable only while the install hook runs;
   # the sandbox's steady-state egress is unchanged.
