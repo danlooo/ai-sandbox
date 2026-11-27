@@ -60,3 +60,20 @@ capabilities:
           - "**.quay.io"
           - stackoverflow.com
           - "**.stackoverflow.com"
+
+          # Research and reference
+          - wikipedia.org
+          - "**.wikipedia.org"
+          - google.com
+          - "**.google.com"
+          - archive.org
+          - "**.archive.org"
+          - arxiv.org
+          - "**.arxiv.org"
+          - mpg.de
+          - "**.mpg.de"
+
+          # Cloud
+          - amazonaws.com
+          - "**.amazonaws.com"
+          - aws.amazon.com
