@@ -9,6 +9,8 @@ workspace: .
 secrets:
   academiccloud:
     command: printenv ANTHROPIC_API_KEY
+  anthropic:
+    command: printenv ANTHROPIC_API_KEY
 
 bindings:
   academiccloud:
