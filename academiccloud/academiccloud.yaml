@@ -1,0 +1,48 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: AcademicCloud
+description: AcademicCloud API endpoint, model, and egress policy.
+
+# Create-phase args. `env:` exports the resolved value into the container, so
+# these are the sandbox's ANTHROPIC_* variables. Override per create with
+#   --kit-arg ANTHROPIC_MODEL=...
+#   --kit-arg academiccloud.ANTHROPIC_BASE_URL=...
+# Kit args are plain text and are not suitable for secrets.
+args:
+  ANTHROPIC_MODEL:
+    default: deepseek-v4.1-flash-1017
+    env: ANTHROPIC_MODEL
+    description: Model ID for the agent
+  ANTHROPIC_BASE_URL:
+    default: https://chat-ai.academiccloud.de
+    env: ANTHROPIC_BASE_URL
+    description: API base URL for the agent
+
+capabilities:
+  # Merge into the sandbox's runtime egress policy. Omitting the port allows
+  # every port; use chat-ai.academiccloud.de:443 to narrow it.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - chat-ai.academiccloud.de
+
+  # Declare credential injection for the custom gateway. The secret VALUE is
+  # never in the kit: it is provisioned from the host by sbxenv.yaml
+  # (`secrets.academiccloud`). The built-in claude mixin owns the `anthropic`
+  # service, so use a distinct service name to avoid a duplicate-capability
+  # conflict.
+  - type: com.docker.sandbox/credential@1
+    config:
+      service: academiccloud
+      phase: runtime
+      apiKey:
+        name: ANTHROPIC_API_KEY
+        proxyManaged: true
+        inject:
+          # Claude Code sends the proxy-managed sentinel as x-api-key; the
+          # proxy swaps it for the stored value on requests to this domain.
+          - domain: chat-ai.academiccloud.de
+            header: x-api-key
+            format: "%s"

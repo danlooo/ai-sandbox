@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash",
+      "WebSearch"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Edit(**/.git/**)",
+      "Bash(rm *.git)",
+      "Bash(rm *.git/*)",
+      "Bash(mv *.git)",
+      "Bash(mv *.git/*)",
+      "Bash(rmdir *.git)",
+      "Bash(git commit:*)",
+      "Bash(sudo:*)"
+    ]
+  },
+  "outputStyle": "Concise",
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true
+  },
+  "theme": "auto"
+}

@@ -1,0 +1,41 @@
+# `sbx` recommends keeping this file outside mounted workspaces. This project
+# mounts the repo root, so `sbx env run` asks for approval once and mounts the
+# file read-only.
+schemaVersion: "1"
+name: test-docker-sandbox
+agent: claude
+workspace: .
+
+# ANTHROPIC_MODEL and ANTHROPIC_BASE_URL now live in the academiccloud kit,
+# which supplies their defaults and exports them into the sandbox. Override per
+# create instead of --env-arg:
+#   sbx env create --kit-arg ANTHROPIC_MODEL=...
+#   sbx env create --kit-arg academiccloud.ANTHROPIC_BASE_URL=...
+
+# Anthropic credential, stored at the sandbox scope. Resolved on the host when
+# the environment is created and injected by the sandbox proxy; the key never
+# enters the sandbox filesystem. `command` keeps the literal key out of this
+# file (it is mounted read-only, but still readable by the agent).
+secrets:
+  # Built-in service the claude agent uses for its default endpoints.
+  anthropic:
+    command: printenv ANTHROPIC_API_KEY
+  # Custom service declared by the academiccloud kit for its gateway. Same
+  # value; the kit's credential capability injects it for
+  # chat-ai.academiccloud.de. Provisioned at create, so it survives recreation.
+  academiccloud:
+    command: printenv ANTHROPIC_API_KEY
+
+# Authorize the kit's credential request for the custom gateway host.
+bindings:
+  academiccloud:
+    apiKey:
+      domains:
+        - chat-ai.academiccloud.de
+
+# The first source is the project-tooling mixin at the repo root; its handle is
+# the directory name ("test-docker-sandbox"). Referencing it as "./" would make
+# sbx derive ".", which it rejects, so use ${{ env.fileDir }}. The second source
+# is the AcademicCloud mixin (args, env exports, and egress policy).
+kits:
+  - source: ${{ env.fileDir }}/academiccloud
