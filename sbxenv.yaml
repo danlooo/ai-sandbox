@@ -20,11 +20,6 @@ bindings:
 
 kits:
   - source: ${{ env.fileDir }}/kits/academiccloud
-  # Broad egress allowlist for common developer sites.
   - source: ${{ env.fileDir }}/kits/allowlist
-  # Claude Code CLI overlay (hooks, apiKeyHelper, agent launch) applied to the
-  # shell base instead of using the prebuilt sbx/claude agent image.
   - source: docker.io/sbx/claude-mixin
-  # Claude Code, Docker, and GitHub Pull Requests pre-installed in the VS Code
-  # server (Remote-SSH) extension directory. Recreate the sandbox to apply.
   - source: ${{ env.fileDir }}/kits/vscode
