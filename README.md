@@ -5,6 +5,8 @@ Agents live inside a small virtual machine that can be customized using [kits](h
 Only the project directory is accessible inside the VM.
 Secrets are handled by an external keyring.
 A firewall blocks all traffic except an allowlist.
+The goal of this sandbox is to control what the agent *must not* see (security) and *should* see (context control).
+In addition, it serves also as a reproducible development environment for humans.
 
 ## Get Started
 
@@ -40,9 +42,8 @@ Agents run inside their own virtual machine with a separate filesystem, processe
 Docker sandboxes provide a keyring and a proxy/firewall outside a modular micro virtual machine.
 
 ## Alternatives
-
 See [sandbox environments](https://code.claude.com/docs/en/sandbox-environments) for further info.
 
-- Just run `/sandbox` inside claude code to isolate 
-- Just run `sbx run claude` to get a docker sandbox of the current working directory
-- Use claude inside a [docker container](https://github.com/anthropics/devcontainer-features)
+- Just run `/sandbox` inside claude code to isolate. But: Permissions are not enforced by the operating system.
+- Just run `sbx run claude` to get a docker sandbox of the current working directory. But: Need manual setup of firewall and LLM provider.
+- Use claude inside a [docker container](https://github.com/anthropics/devcontainer-features) But: No full isolation, no external keyring / firewall, complex docker-in-docker
