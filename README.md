@@ -36,3 +36,13 @@ However, AI agents need permissions like execution and internet access to genera
 There is always a trade off between safety and convenience.
 Sandboxes provide a way to restrict access to only required data.
 Agents run inside their own virtual machine with a separate filesystem, processes and operating system.
+
+Docker sandboxes provide a keyring and a proxy/firewall outside a modular micro virtual machine.
+
+## Alternatives
+
+See [sandbox environments](https://code.claude.com/docs/en/sandbox-environments) for further info.
+
+- Just run `/sandbox` inside claude code to isolate 
+- Just run `sbx run claude` to get a docker sandbox of the current working directory
+- Use claude inside a [docker container](https://github.com/anthropics/devcontainer-features)
