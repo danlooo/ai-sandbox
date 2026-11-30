@@ -19,7 +19,7 @@ bindings:
         - chat-ai.academiccloud.de
 
 kits:
-  - source: ${{ env.fileDir }}/kits/academiccloud
-  - source: ${{ env.fileDir }}/kits/allowlist
+  - source: docker.io/danlooo/sbx-academiccloud
+  - source: docker.io/danlooo/sbx-allowlist
   - source: docker.io/sbx/claude-mixin
-  - source: ${{ env.fileDir }}/kits/vscode
+  - source: docker.io/danlooo/sbx-vscode

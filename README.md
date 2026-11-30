@@ -10,9 +10,35 @@ In addition, it serves also as a reproducible development environment for humans
 
 ## Get Started
 
+Go to your project directory and create file `sbxenv.yaml`:
+
+```yaml
+schemaVersion: "1"
+name: ai-sandbox
+agent: shell
+workspace: .
+
+# Do not put actual secret values here. This file will be shared with others and the VM.
+secrets:
+  academiccloud:
+    command: printenv ANTHROPIC_API_KEY
+  anthropic:
+    command: printenv ANTHROPIC_API_KEY
+
+bindings:
+  academiccloud:
+    apiKey:
+      domains:
+        - chat-ai.academiccloud.de
+
+kits:
+  - source: docker.io/sbx/claude-mixin
+  - source: docker.io/danlooo/sbx-academiccloud
+  - source: docker.io/danlooo/sbx-allowlist
+  - source: docker.io/danlooo/sbx-vscode
+```
+
 ```bash
-git clone https://github.com/danlooo/ai-sandbox.git
-cd ai-sandbox
 export ANTHROPIC_API_KEY=0ffffffffffffffff # API key from https://saia.gwdg.de/keys
 sbx env create -f
 ```
