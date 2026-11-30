@@ -25,3 +25,14 @@ Update sandbox.yml or sbxenv.yaml and re-create the VM:
 sbx env rm
 sbx env create
 ```
+
+## Background
+
+The internet was primarily designed for responsible humans.
+Now we have AI agents with only little control.
+We don't want to upload sensitive information to any server and we don't want to download malicious code from compromised repositories.
+However, AI agents need permissions like execution and internet access to generate and validate their output.
+
+There is always a trade off between safety and convenience.
+Sandboxes provide a way to restrict access to only required data.
+Agents run inside their own virtual machine with a separate filesystem, processes and operating system.
