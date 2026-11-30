@@ -1,0 +1,19 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+
+# Logs and scratch
+*.log
+*.tmp
+/tmp/
+
+# Packaged kits and build output
+*.zip
+/dist/
