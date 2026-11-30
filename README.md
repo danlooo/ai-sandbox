@@ -41,6 +41,8 @@ kits:
   - source: docker.io/danlooo/sbx-vscode
 ```
 
+Create the sandbox:
+
 ```bash
 export ANTHROPIC_API_KEY=0ffffffffffffffff # API key from https://saia.gwdg.de/keys
 sbx env create -f
