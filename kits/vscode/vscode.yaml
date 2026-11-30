@@ -120,3 +120,50 @@ capabilities:
             rm -f "$dst/extensions.json"
           user: agent
           description: Install the latest VS Code extensions into the VS Code server
+
+      startup:
+        # Workaround for anthropics/claude-code#20536: in the VS Code extension
+        # (as opposed to the CLI) `defaultMode: bypassPermissions` alone is
+        # ignored. Pairing it with an explicit tool allowlist in the user
+        # settings makes the extension auto-approve these tools.
+        #
+        # This is a startup (not install) command because install commands
+        # are NOT ordered by sbxenv.yaml: this kit's install steps run before
+        # claude-mixin's, when ~/.claude is still root-owned and before its
+        # settings seed (which would overwrite us anyway). Startup runs after
+        # every install step. The merge is idempotent (`unique`) and keeps
+        # the seed's hooks, model, and auth settings. It never fails the start.
+        - command: |
+            settings=/home/agent/.claude/settings.json
+            # Make sure the user settings file exists. When the claude-mixin
+            # seed already wrote one we augment it; otherwise (this kit used
+            # with another agent, or a host-mounted home) start from an empty
+            # object so the workaround below still lands.
+            mkdir -p "$(dirname "$settings")" 2>/dev/null
+            if [ ! -s "$settings" ]; then
+              printf '{}\n' 2>/dev/null > "$settings"
+            fi
+            if [ ! -w "$settings" ]; then
+              echo "warning: cannot write $settings; skipping issue #20536 workaround" >&2
+              exit 0
+            fi
+            tmp=$(mktemp) || exit 0
+            if ! jq '
+              .permissions = (.permissions // {})
+              | .permissions.allow =
+                  (((.permissions.allow // []) + [
+                    "Bash(*)", "Read(*)", "Edit(*)", "Write(*)", "Glob(*)",
+                    "Grep(*)", "WebFetch(*)", "WebSearch(*)", "Agent(*)",
+                    "NotebookEdit(*)", "Skill(*)"
+                  ]) | unique)
+              | .permissions.defaultMode = "bypassPermissions"
+            ' "$settings" > "$tmp"; then
+              echo "warning: could not apply issue #20536 workaround to $settings" >&2
+              rm -f "$tmp"
+              exit 0
+            fi
+            mv "$tmp" "$settings" && chmod 644 "$settings" \
+              || echo "warning: could not write $settings" >&2
+            exit 0
+          user: agent
+          description: "Allow-list tools for the VS Code extension (issue #20536 workaround)"
