@@ -1,5 +1,8 @@
 # AI sandbox
 
+> [!WARNING]
+> This project is experimental. Expect security vulnerabilities, breaking changes and use at your own risk.
+
 Isolate AI agents using a [docker sandbox](https://docs.docker.com/ai/sandboxes/).
 Agents live inside a small virtual machine that can be customized using [kits](https://docs.docker.com/ai/sandboxes/customize/).
 Only the project directory is accessible inside the VM.
